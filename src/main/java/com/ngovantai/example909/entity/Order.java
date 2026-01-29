@@ -3,8 +3,10 @@ package com.ngovantai.example909.entity;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "orders")
@@ -30,12 +32,12 @@ public class Order {
     private CoffeeTable table;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "employee_id", nullable = true)
+    @JoinColumn(name = "employee_id")
     @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler", "password" })
     private User employee;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "user_id", nullable = true)
+    @JoinColumn(name = "user_id")
     @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler", "password" })
     private User user;
 
@@ -49,6 +51,10 @@ public class Order {
     @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private Promotion promotion;
 
+    @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties({ "order" })
+    private List<OrderItem> items;
+
     private String notes;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -57,8 +63,9 @@ public class Order {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        if (this.status == null)
+        if (this.status == null) {
             this.status = Status.PENDING;
+        }
     }
 
     @PreUpdate

@@ -29,13 +29,21 @@ public class Bill {
     private BigDecimal totalAmount;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private PaymentStatus paymentStatus;
 
+    @Column(unique = true, length = 100)
+    private String transactionId; // ⭐ THÊM MỚI - Mã giao dịch từ payment gateway
+
     private LocalDateTime issuedAt;
+
+    @Column(columnDefinition = "TEXT")
     private String notes;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -43,6 +51,9 @@ public class Bill {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        if (this.issuedAt == null) {
+            this.issuedAt = LocalDateTime.now();
+        }
     }
 
     @PreUpdate
@@ -51,10 +62,19 @@ public class Bill {
     }
 
     public enum PaymentMethod {
-        CASH, CARD, MOBILE, BANK_TRANSFER
+        CASH, // Tiền mặt
+        VNPAY, // VNPay
+        MOMO, // MoMo
+        PAYOS, // PayOS
+        BANK_TRANSFER, // Chuyển khoản ngân hàng
+        CARD // Thẻ
     }
 
     public enum PaymentStatus {
-        PENDING, PAID, COMPLETED, FAILED
+        PENDING, // Chờ thanh toán
+        PAID, // Đã thanh toán
+        COMPLETED, // Hoàn thành
+        FAILED, // Thất bại
+        REFUNDED // Đã hoàn tiền
     }
 }
